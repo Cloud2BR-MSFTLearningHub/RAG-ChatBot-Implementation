@@ -26,15 +26,15 @@
 
 Azure OpenAI Service supports different pricing models, including:
 
-- Standard (On-Demand): Pay only for the tokens processed.
-- Provisioned Throughput Units (PTUs): Ensure consistent throughput and minimal latency variance for scalable solutions. Click here to read more about [What is provisioned throughput?](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/provisioned-throughput?tabs=global-ptum)
-- Batch API: For global deployments and some regions, providing completions within 24 hours at a 50% discount on Global Standard Pricing. Click to read more about [Getting started with Azure OpenAI batch deployments](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/batch?tabs=global-batch%2Cstandard-input%2Cpython-secure&pivots=ai-foundry-portal)
+- Standard (On-Demand): Usage-based pricing; rates and meters depend on the model and deployment.
+- Provisioned Throughput Units (PTUs): Provision capacity for a workload; estimate and benchmark capacity for the selected model. See [provisioned throughput](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/provisioned-throughput).
+- Batch API: Asynchronous processing with pricing and availability that depend on the model and deployment. See [batch deployments](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/batch).
 
 | Billing Model | Description | Cost Calculation | Use Cases |
 |------------------------------|---------------------|-----------------|----------------------------------------------|
 | Pay-As-You-Go                | - Charged based on the number of tokens processed<br/>- Suitable for variable or unpredictable usage patterns| - Cost per unit of tokens, different rates for different model series<br/>- Includes both input and output tokens| - Applications with variable or unpredictable usage patterns<br/>- Flexibility in usage|
-| Provisioned Throughput Units | - Reserved processing capacity for deployments<br/>- Ensures predictable performance and cost<br/>- **Reserved Capacity:** PTU provides reserved processing capacity for your deployments, ensuring predictable performance and cost.<br/>- **Capacity Planning:** It's important to estimate the required PTUs for your workload to optimize performance and cost. The token totals are calculated using the equation below. Click [here for more explanation on how to calculate it](#ptus-and-tpm-relationship) | - Hourly rate based on the number of PTUs deployed<br/>- Regardless of the number of tokens processed                                                                                                                                                   | - Well-defined, predictable throughput requirements<br/>- Consistent traffic<br/>- Real-time or latency-sensitive applications<br/>- **Cost Predictability:** PTU offers more predictable costs compared to the pay-as-you-go model, which can vary based on usage.<br/>- **Performance Guarantees:** PTU provides guaranteed throughput and latency constraints. |
-| Batch API                    | - Designed for asynchronous, large-scale batch processing<br/>- Processes multiple requests in a single file rather than individually<br/>- Offers a 24-hour turnaround<br/>- Available with global deployments in select regions, achieving up to a 50% discount on Global Standard Pricing | - Calculated based on token usage (similar to Pay-As-You-Go) but incorporates a fixed discount (typically 50%) relative to standard pricing<br/>- Uses an independent enqueued token quota to ensure online workloads remain unaffected | - Ideal for non-real-time, high-volume tasks such as bulk content generation, data processing, document summarization, translation, or sentiment analysis<br/>- Effective when processing delay is acceptable in exchange for significant cost savings and throughput optimization |
+| Provisioned Throughput Units | Provisioned model processing capacity; sizing depends on model and workload. | Capacity-based pricing; check reservation and deployment options. | Predictable workloads where measured capacity is useful. |
+| Batch API | Asynchronous batch processing for supported models and deployments. | Usage-based; check current batch rates and terms. | Non-real-time, high-volume tasks. |
 
 > PTU Capacity Planning:
 
@@ -44,7 +44,7 @@ Azure OpenAI Service supports different pricing models, including:
 
 ## Pay-As-You-Go Price Calculation
 
-> The Pay-As-You-Go model `charges solely based on the cumulative number of tokens processed`. To accurately estimate your costs, first determine the total tokens processed per call by adding the tokens from both the prompt and the response. Then, scale that figure by your total number of calls over your desired period.
+> For a text model billed by tokens, estimate input and output charges separately; their rates often differ. Include cached-input rates and any other applicable meters when relevant.
 
 !!! note
 
@@ -54,19 +54,19 @@ Azure OpenAI Service supports different pricing models, including:
 > **Calculation Formula:**
 
 $$
-\text{Cost per Call} = \left(\frac{\text{Tokens in Prompt} + \text{Tokens in Response}}{1000}\right) \times \text{Cost per 1,000 Tokens}
+\text{Cost per Call} = \frac{\text{Input Tokens}}{1000} \times \text{Input Rate} + \frac{\text{Output Tokens}}{1000} \times \text{Output Rate}
 $$
 
-For instance, if each call processes 150 tokens (e.g., 50 tokens in the prompt and 100 tokens in the response) and the rate is defined as **X** per 1,000 tokens, then the cost for one call becomes:
+For instance, for 50 input tokens and 100 output tokens, with rates **X** and **Y** per 1,000 tokens:
 
 $$
-\text{Cost per Call} = \frac{150}{1000} \times X
+\text{Cost per Call} = \frac{50}{1000} \times X + \frac{100}{1000} \times Y
 $$
 
 For multiple calls, simply multiply the cost per call by the total number of API calls:
 
 $$
-\text{Total Cost} = N \times \left(\frac{\text{Tokens in Prompt} + \text{Tokens in Response}}{1000}\right) \times \text{Cost per 1,000 Tokens}
+\text{Total Cost} = N \times \text{Cost per Call}
 $$
 
 > Find below some examples:
@@ -101,53 +101,17 @@ $$
 > Provisioned Throughput Units (PTUs) <br/>
 > Tokens Per Minute (TPM)
 
-E.g
-
-| **PTUs** | **Calls per Minute** | **Tokens in Prompt** | **Tokens in Response** | **Tokens per Minute (TPM)** |
-|----------|----------------------|----------------------|------------------------|-----------------------------|
-| 1        | 10                   | 50                   | 100                    | 1,500                       |
-| 2        | 20                   | 50                   | 100                    | 3,000                       |
-| 5        | 50                   | 50                   | 100                    | 7,500                       |
-| 10       | 100                  | 50                   | 100                    | 15,000                      |
-| 20       | 200                  | 50                   | 100                    | 30,000                      |
-| 50       | 500                  | 50                   | 100                    | 75,000                      |
-
-> Explanation:
-
-- **PTUs**: Provisioned Throughput Units represent the capacity of tokens that can be processed per minute.
-- **Calls per Minute**: The number of API calls that can be made per minute.
-- **Tokens in Prompt**: The number of tokens in the input prompt for each call.
-- **Tokens in Response**: The number of tokens in the model's response for each call.
-- **Tokens per Minute (TPM)**: The total number of tokens processed per minute, calculated as:
+PTUs do not have a universal calls-per-minute or tokens-per-minute conversion.
+Capacity depends on the model, deployment, input and output lengths, and other
+workload characteristics. Use the capacity calculator and load tests for sizing.
+As a workload-volume estimate only:
 
 $$
 \text{TPM} = \text{Calls per Minute} \times (\text{Tokens in Prompt} + \text{Tokens in Response})
 $$
 
-> Example Calculation:
-For 50 PTUs:
-
-1. **Calls per Minute**: Calculate the number of calls per minute:
-
-$$
-\text{Calls per Minute} = \text{PTUs} \times \text{Calls per PTU per Minute}
-$$
-
-$$
-\text{Calls per Minute} = 50 \times 10 = 500
-$$
-
-2. **Tokens per Minute**: Calculate the total tokens per minute:
-
-$$
-\text{TPM} = \text{Calls per Minute} \times (\text{Tokens in Prompt} + \text{Tokens in Response})
-$$
-
-$$
-\text{TPM} = 500 \times (50 + 100) = 500 \times 150 = 75,000
-$$
-
-This means with 50 PTUs, you can process 75,000 tokens per minute.
+For example, 500 calls per minute with 50 input and 100 output tokens each
+represent 75,000 tokens per minute; this does not determine the required PTUs.
 
 ## Provisioned (PTU) Capacity Calculator
 

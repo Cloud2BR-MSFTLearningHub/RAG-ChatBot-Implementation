@@ -2,6 +2,8 @@
 
 > This demo is about how to setup secure document searches within a designated network, ensuring that your data remains protected while leveraging the capabilities of Azure OpenAI. <br/>
 
+> **Historical walkthrough:** The screenshots include Azure OpenAI On Your Data, which Microsoft retired on October 14, 2026. Do not follow those steps for a new deployment; review [current RAG options](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview) and their feature availability. Validate connectivity, identity, authorization, DNS, and public-access settings for every dependency before using real data.
+
 > You could use the `RAG pattern` to improve the search experience in your web application. For instance, when a `user queries the search system`, it can retrieve `relevant documents from Azure Storage Blob` Containers and use the `retrieved information to generate a more accurate and detailed search result`. [Click here for more information about RAG](./0_RAG_Overview.md).
 
 <details markdown="1">
@@ -28,9 +30,7 @@
 
 ## Overview
 
-> `same/different vnet` -> `shared access` can be used <br/>
-> `same vnet` -> `private endpoint` <br/>
-> `different vnet` -> needs `vnet peering`
+> An inbound private endpoint gives clients private access to Search. A Search shared private link is a separate outbound connection from Search to a supported target. Reachability from other networks depends on routing and DNS; peering is one possible option, not a universal requirement.
 
 <img width="550" alt="image" src="https://github.com/user-attachments/assets/088ede47-564f-496e-8476-ea272c945e66">
 
@@ -81,13 +81,13 @@ Click here to see more about [Workflow in Zero Trust Architecture](./2_ZeroTrust
 
 ### Integrate with Virtual Network (VNet)
 
-> Deploy your VMs, Azure AI Search, and Azure OpenAI within the VNet.
+> Place clients in a reachable network and connect the managed services using private endpoints and DNS. Azure AI Search and Azure OpenAI are managed services; their private endpoints are network interfaces in your VNet, not the services themselves.
 
 ![Private Azure RAG architecture in a virtual network, showing a virtual machine, Azure AI Search, and Azure OpenAI connected through NICs, private endpoints, an NSG, and a subnet.](assets/private-vnet-architecture.svg)
 
 1. **Navigate to VNet**: In the Azure portal, go to`Virtual networks` and select your VNet.
 2. **Subnets**: Ensure that your subnets are correctly configured and have the necessary address space.
-3. **Service Endpoints**: Add service endpoints for Azure OpenAI and Azure AI Search.
+3. **Private connectivity**: Configure the required private endpoints and DNS, and verify each service-to-service path separately.
 
     <img width="550" alt="image" src="https://github.com/user-attachments/assets/3dcec8bc-8ee1-48ec-b262-d49c18e04436">
 
@@ -107,9 +107,9 @@ Click here to see more about [Workflow in Zero Trust Architecture](./2_ZeroTrust
 
   | **Network Configuration**            | **Use Case**                                                                                                                                   | **Considerations**                                                                                                                                                                                                 |
   |------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-  | **Shared Private Access** | - Simplifies the configuration by allowing you to create a private endpoint connection from Azure AI Search to Azure OpenAI without manually setting up private endpoints.<br>- Suitable when you want to establish a secure connection between resources in the same or different VNets.<br>- The connection must be approved by the owner of the target resource, adding an extra layer of security. | - VNet Peering or VPN Gateway is required if Azure AI Search and Azure OpenAI are in different VNets.<br>- Network Security Groups (NSGs) should be configured to allow traffic between the VNets if they are peered. |
-  | **Private Endpoint Connection** | - Provides a network interface that connects you privately and securely to a service powered by Azure Private Link.<br>- Ideal for securing the connection between Azure AI Search and Azure OpenAI within the same Virtual Network.<br>- Offers a higher level of security by ensuring that the connection remains within the VNet.<br>- Can offer better performance as the traffic remains within the Azure backbone network. | - Requires manual setup of private endpoints for both Azure AI Search and Azure OpenAI.<br>- DNS settings must be correctly configured to resolve the private endpoints.                                                |
-  | **VNet Peering**       | - Enables resources in different VNets to communicate with low latency and high bandwidth, as if they were within the same network.<br>- Useful when Azure AI Search and Azure OpenAI are in different VNets.<br>- Allows full connectivity between VNets, making it suitable for scenarios where multiple resources need to communicate across VNets. | - Peering links must be created in both VNets.<br>- NSGs should be configured to allow traffic from the peered VNet.<br>- Additional costs may be incurred for data transfer between VNets.                            |
+  | **Shared Private Link** | Private outbound connections from Azure AI Search to supported resources. | Separate from Search's inbound endpoint. Check supported target, tier, workload, approval, identity, and [current prerequisites](https://learn.microsoft.com/en-us/azure/search/search-indexer-howto-access-private). |
+  | **Private Endpoint** | Gives a reachable client private inbound access to a service. | Configure routing, DNS, and authentication; an inbound Search endpoint alone does not make Search's outbound connections private. |
+  | **VNet Peering** | Can connect clients in separate VNets. | Configure routes, DNS, and network policy for the chosen topology; peering is not required for every shared private link. |
 
 - Search for the resource ID of the Azure OpenAI service:
 
@@ -155,7 +155,7 @@ Click here to see more about [Workflow in Zero Trust Architecture](./2_ZeroTrust
 
 ### Create index/Upload Documents
 
-> Since now we are in a private network, Azure AI Search only admits requests from clients in a virtual network instead of over a public internet. So we need to create a VM, and set that VM in a VNET. Click [here for a more detailed guide on how to Create a private endpoint for a secure connection to Azure AI Search](https://learn.microsoft.com/en-us/azure/search/service-create-private-endpoint#use-the-azure-portal-to-access-a-private-search-service)
+> A private endpoint does not itself disable public access. If public access is disabled, use an authorized client with network and DNS reachability to the private endpoint. A VM is one option, not a requirement. See [private endpoint guidance](https://learn.microsoft.com/en-us/azure/search/service-create-private-endpoint).
 
 > Connect the Azure AI Search service with the VNET:
 
@@ -190,6 +190,8 @@ Click here to see more about [Workflow in Zero Trust Architecture](./2_ZeroTrust
   <img width="550" alt="image" src="https://github.com/user-attachments/assets/efd5e069-538e-457a-991c-a82ca6a3d948">
 
 ### Configure and Deploy AI model
+
+> The following screenshots and On Your Data steps are historical. Azure OpenAI On Your Data is retired; use the [current RAG guidance](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview) instead.
 
 - Navigate to Azure OpenAI Studio
     1. **Open Azure OpenAI Studio**: In your browser, go to the Azure OpenAI Studio.

@@ -32,7 +32,7 @@
 | **Step**       | **Definition** | **Implementation with Azure** |
 |----------------|----------------|-------------------------------|
 | **Retrieval**  | Retrieval involves searching and extracting relevant documents or data from a knowledge base or external data source based on the input query. | Use Azure AI Search to index and query documents stored in Azure Storage Blob Containers. Configure the search index to perform semantic search and return the most relevant results. |
-| **Augmentation** | Augmentation involves enhancing the input query with the retrieved information to provide additional context and details. | Use Azure AI Search skillsets to preprocess the retrieved data, extracting key phrases, entities, and contextual information. This augmented input is then used to inform the generative model. |
+| **Augmentation** | Augmentation supplies retrieved information as context to the generative model. | Build the model prompt from authorized, relevant retrieved passages. Search skillsets can enrich content during indexing; they are not required at query time. |
 | **Generation** | Generation involves using a generative model to process the augmented input and produce a coherent and contextually relevant response. | Deploy a generative model like GPT-6 Astra on Azure AI Foundry. Use an Azure Function App to orchestrate the data flow, calling the Azure AI Foundry model API to generate responses based on the augmented input. |
 
 > Implementing RAG Pattern with Azure AI:
@@ -55,7 +55,7 @@ graph LR
 | **Context Understanding** | Uses only the prompt and its learned knowledge. | Adds relevant documents to the prompt for richer, evidence-based responses. | Maintains task state and can refine the question, gather missing context, and verify intermediate results. |
 | **Retrieval Techniques** | Commonly relies on keyword search or manually supplied content. | Uses keyword, vector, hybrid, and semantic search to find relevant content. | Uses retrieval as one tool among many, selecting sources and repeating searches when the evidence is insufficient. |
 | **Accuracy and Grounding** | May produce plausible but unsupported answers. | Improves grounding by citing retrieved, trusted content. | Can validate outputs with retrieval, tools, policies, or human approval before taking an action. |
-| **Hallucination Risk** | Higher because answers rely mainly on model training data. | Lower when retrieval sources are relevant, current, and trusted. | Further reduced through tool-result validation, bounded actions, and explicit escalation for uncertain cases. |
+| **Hallucination Risk** | Answers can be unsupported. | Grounding can reduce errors but does not guarantee accuracy or citations. | Additional validation can help, but multi-step agents also introduce errors; evaluate and constrain them. |
 | **Flexibility** | Best for narrow, well-defined prompts and static workflows. | Supports knowledge-intensive question answering, summarization, and conversational experiences. | Supports multi-step workflows such as research, triage, case resolution, and coordinated system actions. |
 | **Adaptability** | Requires prompt changes, fine-tuning, or retraining to change behavior. | Adapts to new content by updating the retrieval corpus. | Adapts its plan and tool sequence to the task while operating within defined instructions and permissions. |
 | **Cost Efficiency** | Can require expensive retraining and large labeled datasets for updates. | Avoids frequent retraining by reusing a managed knowledge corpus. | Adds orchestration and tool-call cost, but can control spend through limits, caching, and early task completion. |
@@ -91,7 +91,7 @@ graph LR
   - **Retrieval**:
     - Use Azure AI Search to index a large corpus of documents, such as research papers, articles, or FAQs.
     - Perform semantic search to retrieve the most relevant documents based on the query.
-  - **Augmentation**: Extract key information from the retrieved documents using Azure AI Search skillsets (key phrase extraction, entity recognition, language detection).
+  - **Augmentation**: Add relevant retrieved passages to the model's prompt; optional skillsets can enrich content during indexing.
   - **Generation**:
     - Use Azure AI Foundry to generate a coherent and contextually relevant answer by processing the augmented input.
     - Orchestrate the data flow using Azure Function App.
@@ -107,7 +107,7 @@ graph LR
   - **Retrieval**:
     - Use Azure AI Search to index documents such as reports, articles, and books.
     - Retrieve the most relevant sections of the document based on the summary request.
-  - **Augmentation**: Identify key sentences, paragraphs, and sections using Azure AI Search skillsets.
+  - **Augmentation**: Add retrieved sections and their source information to the model's prompt.
   - **Generation**:
     - Use Azure AI Foundry to generate a concise summary by processing the augmented input.
     - Orchestrate the data flow using Azure Function App.
@@ -123,7 +123,7 @@ graph LR
   - **Retrieval**:
     - Use Azure AI Search to index a knowledge base containing FAQs, support articles, and user manuals.
     - Retrieve the most relevant documents based on the conversation.
-  - **Augmentation**: Extract key information from the retrieved documents using Azure AI Search skillsets (answers to common questions, troubleshooting steps, product details).
+  - **Augmentation**: Add relevant retrieved passages and source information to the model's prompt.
   - **Generation**:
     - Use Azure AI Foundry to generate coherent and contextually relevant chatbot responses by processing the augmented input.
     - Orchestrate the data flow using Azure Function App.

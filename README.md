@@ -178,6 +178,8 @@ SharePoint Site → Metadata Streamer → Document Downloader → Chunker → Az
 
 > **Warning: Important**
 > Disclaimer: This repository contains example of a Retrieval-Augmented Generation (RAG) chat bot with a basic architecture (designed for scenarios without network isolation), and a standard Zero-Trust Architecture deployment. This is `just a guide`. It is not an official solution. For official guidance, support, or more detailed information. Please refer [RAG with Zero-Trust – Architecture Reference to Microsoft's official documentation](https://github.com/Azure/GPT-RAG) or contact Microsoft directly: [Microsoft Sales and Support](https://support.microsoft.com/contactus?ContactUsExperienceEntryPointAssetId=S.HP.SMC-HOME)
+>
+> The included accelerator and screenshots are historical snapshots, not a validated current deployment. Use the [upstream GPT-RAG project](https://github.com/Azure/GPT-RAG) for current prerequisites, architecture, and deployment instructions. Review authentication, document-level authorization, network isolation, costs, and model availability before deploying.
 
 | [Public Architecture](#basic-architecture)  | [Private Architecture](./1_PrivateArchitecture.md) |  [Standard Zero-Trust Architecture](https://github.com/Azure/GPT-RAG) |
 | --- | --- | --- |

@@ -46,8 +46,8 @@ Please click here [Demonstration: Azure AI Search Pricing](./1_AI-Search.md) to 
 
 ## Azure Open AI or AI Foundry
 
-> **Azure Open AI** is a cloud-based generative AI service `that exclusively provides OpenAI models` (e.g., GPT‑3.5 and GPT‑4) for natural language processing, text generation, and semantic understanding.  <br/>
-> **Azure AI Foundry** `supports every type of AI model, allowing developers to deploy and manage a wide range of models` (from OpenAI’s to other machine learning architectures) for diverse intelligent applications.
+> **Azure OpenAI** provides access to supported OpenAI models in Azure. <br/>
+> **Microsoft Foundry** offers a catalog of models from Microsoft, OpenAI, and other providers. Availability, deployment options, and pricing depend on the specific model, region, and subscription.
 
 Please click here [Demonstration: Azure Open AI & AI Foundry Pricing](./2_AOAI-AIFoundry.md) to get more information.
 
@@ -90,7 +90,7 @@ Please click here [Demonstration: Azure Open AI & AI Foundry Pricing](./2_AOAI-A
 4. **Network Security Group (NSG)**: acts as a virtual firewall that controls inbound and outbound traffic to Azure resources. In a RAG setup, NSGs help enforce strict access rules between components like **Function Apps**, **APIs**, and **databases**.
 5. **Azure DDoS Protection**: provides automatic detection and mitigation of Distributed Denial of Service (DDoS) attacks. It helps protect public-facing endpoints in a RAG solution, such as APIs or web apps, ensuring availability under attack.
 6. **VNet Integration**: allows services like **Azure App Service** or **Function Apps** to securely access resources inside a VNet. This is essential for connecting to private endpoints or internal databases in a RAG pipeline.
-7. **Service Endpoints**: extend your VNet to Azure services over the Azure backbone network. While not as secure as Private Endpoints, they are simpler to configure and still avoid public internet exposure.
+7. **Service Endpoints**: extend a VNet's identity to supported Azure services over the Azure backbone, while the service continues to use its public endpoint. They differ from private endpoints and require appropriate firewall and identity configuration.
 8. **Application Gateway with WAF** *(optional)*: provides Layer 7 load balancing and includes a Web Application Firewall (WAF) to protect against common web vulnerabilities. Useful for exposing RAG APIs securely to external users.
 9. **Azure Firewall** *(optional)*: is a managed, cloud-based network security service that protects Azure Virtual Network resources. It provides centralized control and logging for traffic flowing in and out of your RAG environment.
 
